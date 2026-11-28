@@ -56,7 +56,13 @@ ApplicationWindow {
                 onTriggered: mainForm.ea.onPaste()
             }
         }
-
+        Menu {
+            title: qsTr("&Help")
+            Action {
+                text: qsTr("&About SpriteEdit")
+                onTriggered: mainForm.aboutDlg.open()
+            }
+        }
     }
 
     // 1. Create a non-visual ButtonGroup (exclusive by default)
@@ -164,6 +170,84 @@ ApplicationWindow {
             function onAccepted() {
                 mainForm.pa.selectColor = mainForm.coldlg.selectedColor
                 console.log("Select Color request: ",mainForm.pa.selectColor)
+            }
+        }
+
+        // 1. Open the context menu when Sprites emits your C++ signal
+        Connections {
+            target: mainForm.spr
+            function onContextMenuRequested(x, y) {
+                mainForm.sprMenu.popup(x, y)
+            }
+        }
+
+        // 2. Handle "New Image" click
+        Connections {
+            target: mainForm.newImageItem
+            function onTriggered() {
+                console.log("New Image clicked")
+                mainForm.newImgDlg.open()
+                //mainForm.spr.newImage() // Replace with your actual C++ Q_INVOKABLE method
+            }
+        }
+
+        // Handle "Load Image" menu item click -> Open FileDialog
+        Connections {
+            target: mainForm.loadImageItem
+            function onTriggered() {
+                console.log("Load Image clicked")
+                //mainForm.spr.loadImage() // Replace with your actual C++ Q_INVOKABLE method
+                mainForm.fileDlg.open()
+            }
+        }
+
+        // Handle FileDialog selection -> Pass URL/path to C++
+        Connections {
+            target: mainForm.fileDlg
+            function onAccepted() {
+                console.log("Selected image:", mainForm.fileDlg.selectedFile)
+                //mainForm.spr.loadImage(mainForm.fileDlg.selectedFile)
+            }
+        }
+
+        // Pass the selected dimensions to C++ when OK is clicked
+        Connections {
+            target: mainForm.newImgDlg
+            function onAccepted() {
+                var w = mainForm.newImgWidth.value
+                var h = mainForm.newImgHeight.value
+                console.log("Creating new image:", w, "x", h)
+                //mainForm.spr.newImage(w, h)
+            }
+        }
+
+        // Sync Height when Width is modified by the user
+        Connections {
+            target: mainForm.newImgWidth
+            function onValueModified() {
+                if (mainForm.linkSizeCheck.checked) {
+                    mainForm.newImgHeight.value = mainForm.newImgWidth.value
+                }
+            }
+        }
+
+        // Sync Width when Height is modified by the user
+        Connections {
+            target: mainForm.newImgHeight
+            function onValueModified() {
+                if (mainForm.linkSizeCheck.checked) {
+                    mainForm.newImgWidth.value = mainForm.newImgHeight.value
+                }
+            }
+        }
+
+        // Optional: Snap Height to Width immediately when the user re-checks the box
+        Connections {
+            target: mainForm.linkSizeCheck
+            function onToggled() {
+                if (mainForm.linkSizeCheck.checked) {
+                    mainForm.newImgHeight.value = mainForm.newImgWidth.value
+                }
             }
         }
 

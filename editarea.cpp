@@ -456,9 +456,11 @@ void EditArea::setFillMode()
 
 void EditArea::setPreviousMode()
 {
-    curEditMode = prevEditMode;
-    curEditMode->init();
-    update();
+    if (prevEditMode){
+        curEditMode = prevEditMode;
+        curEditMode->init();
+        update();
+    }
 
 }
 

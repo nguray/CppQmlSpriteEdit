@@ -19,6 +19,7 @@ public:
     ~EditMode();
 
     static QQuickPaintedItem *paintItem;
+
     static QColor foregroundColor;
     static QColor backgroundColor;
     static QSharedPointer<SpriteImage> image;

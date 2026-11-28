@@ -25,6 +25,9 @@ public:
     Sprites(QQuickItem *parent = nullptr);
     ~Sprites();
 
+    void newSprite(int w, int h);
+
+    void loadCurrentSprite(QString fileName);
 
     void paint(QPainter *painter) override;
 
@@ -38,8 +41,18 @@ protected:
     void geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry) override;
 
 signals:
+    void spriteChanged(QSharedPointer<SpriteImage> spr);
+    void enableSave(bool fEnableSave);
+    void fileNameChanged(QString fileName);
+    void showStatusMessage(const QString &message, int timeout = 0);
+    void contextMenuRequested(qreal x, qreal y);
 
 public slots:
+    void onImageChanged();
+    void onNewSprite();
+    void onLoadCurrentSprite();
+    void onSaveCurrentSprite();
+    void onSaveAsCurrentSprite();
 
 private:
 

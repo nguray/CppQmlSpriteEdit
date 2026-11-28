@@ -4,7 +4,7 @@ Sprites::Sprites(QQuickItem *parent)
     : QQuickPaintedItem(parent)
 {
     // 1. Enable left mouse button events
-    setAcceptedMouseButtons(Qt::LeftButton);
+    setAcceptedMouseButtons(Qt::LeftButton|Qt::RightButton);
 
     // 2. Enable hover events (optional)
     setAcceptHoverEvents(true);
@@ -20,6 +20,43 @@ Sprites::~Sprites()
 
 void Sprites::mousePressEvent(QMouseEvent *event)
 {
+    QPoint p = event->position().toPoint();
+    if (event->button() == Qt::LeftButton){
+        //--
+        if (cellsRect.contains(p)){
+            int iNewSelectCell = p.y()/cellSize;
+            if (iNewSelectCell!=iSelectCell){
+                auto img = images[iNewSelectCell];
+                if (img==nullptr){
+
+                    emit contextMenuRequested(event->position().x(), event->position().y());
+
+                    // QMenu menu(this);
+                    // QAction *newAct = menu.addAction("New Image");
+                    // QAction *loadAct = menu.addAction("Load Image");
+
+                    // iSelectCellPopupMenu = iNewSelectCell;
+
+                    // // Connect actions to functions
+                    // connect(newAct, &QAction::triggered, this, &Sprites::onNewSpritePopup);
+                    // connect(loadAct, &QAction::triggered, this, &Sprites::onLoadCurrentSprite);
+
+
+                    // // Display the menu at the exact click location
+                    // menu.exec(event->globalPosition().toPoint());
+
+
+                }else{
+                    // iSelectCell = iNewSelectCell;
+                    // auto spr = images[iSelectCell];
+                    // emit spriteChanged(spr);
+                    // QString filename = QFileInfo(spr->fileName).fileName();
+                    // emit(fileNameChanged(filename));
+                    // update();
+                }
+            }
+        }
+    }
 
     event->accept(); // Prevents the event from propagating further
 
@@ -137,5 +174,154 @@ void Sprites::paint(QPainter *painter)
 
 }
 
+void Sprites::newSprite(int w, int h)
+{
+    auto spr = QSharedPointer<SpriteImage>::create(w, h, QImage::Format_ARGB32);
+    spr->fill(QColor(0, 0, 0, 0));
+    images[iSelectCell] = spr;
+    emit spriteChanged(spr);
+    emit(fileNameChanged(""));
+    update();
+}
+
+//oid Sprites::onNewSpritePopup()
+//{
+
+    // NewSpriteDlg dlg(this);
+
+    // if (dlg.exec() == QDialog::Accepted) {
+    //     // User clicked OK - extract data here if needed
+    //     qDebug() << "New Sprite OK";
+    //     iSelectCell = iSelectCellPopupMenu;
+    //     newSprite(dlg.getSpriteWidth(), dlg.getSpriteHeight());
+    // } else {
+    //     // User clicked Cancel or closed the window
+    //     qDebug() << "New Sprite Cancel";
+    // }
+
+//}
+
+void Sprites::onNewSprite()
+{
+    // NewSpriteDlg dlg(this);
+
+    // if (dlg.exec() == QDialog::Accepted) {
+    //     // User clicked OK - extract data here if needed
+    //     qDebug() << "New Sprite OK";
+    //     newSprite(dlg.getSpriteWidth(), dlg.getSpriteHeight());
+    // } else {
+    //     // User clicked Cancel or closed the window
+    //     qDebug() << "New Sprite Cancel";
+    // }
+
+}
+
+void Sprites::loadCurrentSprite(QString fullPathName)
+{
+    // auto spr = QSharedPointer<SpriteImage>::create();
+    // spr->load( fullPathName);
+    // images[iSelectCell] = spr;
+    // spr->fileName = fullPathName;
+    // emit spriteChanged(spr);
+    // emit(enableSave(false));
+    // QString filename = QFileInfo(fullPathName).fileName();
+    // emit(fileNameChanged(filename));
+    // qDebug() << "FileName : " << filename;
+    // update();
+}
+
+void Sprites::onLoadCurrentSprite()
+{
+    // // Open the file dialog
+    // // Read the last path, fallback to the Home directory if it doesn't exist yet
+
+    // QSettings settings("MyCompany", "SpriteEditor");
+
+    // QString lastOpenDir = settings.value("lastOpenDir", QDir::homePath()).toString();
+
+    // QString filePathName = QFileDialog::getOpenFileName(
+    //     this,                           // Parent widget
+    //     tr("Open Document"),            // Dialog window title
+    //     lastOpenDir,         // Starting directory
+    //     tr("png (*.png);;All Files (*.*)") // File filters
+    //     );
+
+    // // Check if the user selected a file or cancelled
+    // if (!filePathName.isEmpty()) {
+    //     qDebug() << "Selected file path:" << filePathName;
+
+    //     QString msg = "Loading " + QFileInfo(filePathName).fileName();
+    //     emit showStatusMessage(msg, 3000); // 3 seconds
+
+    //     // Proceed with reading the file...
+    //     iSelectCell = iSelectCellPopupMenu;
+    //     loadCurrentSprite(filePathName);
+
+    //     QString newDir = QFileInfo(filePathName).absolutePath();
+    //     settings.setValue("lastOpenDir", newDir);
+
+
+    // } else {
+    //     qDebug() << "File selection cancelled.";
+    // }
+
+}
+
+void Sprites::onSaveCurrentSprite()
+{
+    // if (images[iSelectCell]->fModified){
+    //     auto currentFileName = images[iSelectCell]->fileName;
+    //     if (currentFileName.isEmpty()){
+    //         onSaveAsCurrentSprite();
+    //     }else{
+    //         auto spr = images[iSelectCell];
+    //         if (!spr.isNull()){
+    //             QString msg = "Saving " + QFileInfo(currentFileName).fileName();
+    //             emit showStatusMessage(msg, 3000); // 3 seconds
+    //             spr->save(currentFileName,"PNG");
+    //         }
+    //         spr->fModified = false;
+    //         emit(enableSave(false));
+    //     }
+    // }
+}
+
+void Sprites::onSaveAsCurrentSprite()
+{
+    // auto spr = images[iSelectCell];
+    // QString fileName = spr->fileName;
+    // if (fileName.isEmpty()){
+    //     fileName = "./untitled.png";
+    // }
+    // QString filePath = QFileDialog::getSaveFileName(
+    //     this,
+    //     tr("Save File"),
+    //     fileName,
+    //     tr("png (*.png);;All Files (*)")
+    //     );
+
+    // if (!filePath.isEmpty()) {
+    //     if (!filePath.endsWith(".PNG", Qt::CaseInsensitive)) {
+    //         filePath += ".png";
+    //         qDebug() << "Selected file path:" << filePath;
+    //     }
+    //     if (!spr.isNull()){
+    //         QString msg = "Saving " + QFileInfo(filePath).fileName();
+    //         emit showStatusMessage(msg, 3000); // 3 seconds
+    //         spr->save(filePath,"PNG");
+    //         spr->fileName = filePath;
+    //         spr->fModified = false;
+    //         emit(enableSave(false));
+    //         QString filename = QFileInfo(spr->fileName).fileName();
+    //         emit(fileNameChanged(filename));
+    //     }
+    // }
+}
+
+void Sprites::onImageChanged()
+{
+    images[iSelectCell]->fModified = true;
+    update();
+}
 
 
