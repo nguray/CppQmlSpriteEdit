@@ -41,6 +41,8 @@ qt_add_qml_module(appCppQmlSpriteEdit
         SOURCES selectrect.cpp selectrect.h
         SOURCES sprites.h sprites.cpp
         QML_FILES StatusBar.qml
+        QML_FILES NewImageDialog.qml
+        QML_FILES AboutDialog.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

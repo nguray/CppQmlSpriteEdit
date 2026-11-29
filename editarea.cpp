@@ -82,7 +82,7 @@ void EditArea::mousePressEvent(QMouseEvent *event)
 
         if (curEditMode->mousePressEvent(event)){
             update();
-            emit(imageChanged());
+            emit(imageModified());
             emit statusMessageRequested(QStringLiteral("Image changed..."), 3000);
             //updateSaveMenuItem();
         }
@@ -118,7 +118,7 @@ void EditArea::mouseMoveEvent(QMouseEvent *event)
     }else{
         if (curEditMode->mouseMoveEvent(event)){
             update();
-            emit(imageChanged());
+            emit(imageModified());
             //updateSaveMenuItem();
         }
 
@@ -497,4 +497,31 @@ void EditArea::onPaste()
     }
 }
 
+void EditArea::onSpriteChanged(QSharedPointer<SpriteImage> newImage)
+{
+    if (curEditMode==pasteMode){
+        setSelectRectMode();
+    }else
+        curEditMode->init();
+    EditMode::setImage(newImage);
+    EditMode::backupImage();
+    if (newImage->canvasSize!=size()){
+        initZoomPan(size());
+        newImage->cellSize   = EditMode::cellSize;
+        newImage->zoomFactor = EditMode::zoomFactor;
+        newImage->canvasTranslation     = EditMode::canvasTranslation;
+        newImage->zoomCenter = EditMode::zoomCenter;
+
+    }else{
+
+        EditMode::cellSize = newImage->cellSize;
+        EditMode::zoomFactor = newImage->zoomFactor;
+        EditMode::canvasTranslation = newImage->canvasTranslation;
+        EditMode::zoomCenter = newImage->zoomCenter;
+
+    }
+    //updateSaveMenuItem();
+    update();
+
+}
 

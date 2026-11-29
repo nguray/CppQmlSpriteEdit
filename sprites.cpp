@@ -1,4 +1,5 @@
 #include "sprites.h"
+#include <QFileInfo>
 
 Sprites::Sprites(QQuickItem *parent)
     : QQuickPaintedItem(parent)
@@ -29,30 +30,16 @@ void Sprites::mousePressEvent(QMouseEvent *event)
                 auto img = images[iNewSelectCell];
                 if (img==nullptr){
 
+                    iSelectCellPopupMenu = iNewSelectCell;
                     emit contextMenuRequested(event->position().x(), event->position().y());
 
-                    // QMenu menu(this);
-                    // QAction *newAct = menu.addAction("New Image");
-                    // QAction *loadAct = menu.addAction("Load Image");
-
-                    // iSelectCellPopupMenu = iNewSelectCell;
-
-                    // // Connect actions to functions
-                    // connect(newAct, &QAction::triggered, this, &Sprites::onNewSpritePopup);
-                    // connect(loadAct, &QAction::triggered, this, &Sprites::onLoadCurrentSprite);
-
-
-                    // // Display the menu at the exact click location
-                    // menu.exec(event->globalPosition().toPoint());
-
-
                 }else{
-                    // iSelectCell = iNewSelectCell;
-                    // auto spr = images[iSelectCell];
-                    // emit spriteChanged(spr);
-                    // QString filename = QFileInfo(spr->fileName).fileName();
-                    // emit(fileNameChanged(filename));
-                    // update();
+                    iSelectCell = iNewSelectCell;
+                    auto spr = images[iSelectCell];
+                    emit spriteChanged(spr);
+                    QString filename = QFileInfo(spr->fileName).fileName();
+                    emit(fileNameChanged(filename));
+                    update();
                 }
             }
         }
@@ -184,35 +171,11 @@ void Sprites::newSprite(int w, int h)
     update();
 }
 
-//oid Sprites::onNewSpritePopup()
-//{
 
-    // NewSpriteDlg dlg(this);
-
-    // if (dlg.exec() == QDialog::Accepted) {
-    //     // User clicked OK - extract data here if needed
-    //     qDebug() << "New Sprite OK";
-    //     iSelectCell = iSelectCellPopupMenu;
-    //     newSprite(dlg.getSpriteWidth(), dlg.getSpriteHeight());
-    // } else {
-    //     // User clicked Cancel or closed the window
-    //     qDebug() << "New Sprite Cancel";
-    // }
-
-//}
-
-void Sprites::onNewSprite()
+void Sprites::newSpritePopupMenu(int w, int h)
 {
-    // NewSpriteDlg dlg(this);
-
-    // if (dlg.exec() == QDialog::Accepted) {
-    //     // User clicked OK - extract data here if needed
-    //     qDebug() << "New Sprite OK";
-    //     newSprite(dlg.getSpriteWidth(), dlg.getSpriteHeight());
-    // } else {
-    //     // User clicked Cancel or closed the window
-    //     qDebug() << "New Sprite Cancel";
-    // }
+    iSelectCell = iSelectCellPopupMenu;
+    newSprite(w, h);
 
 }
 
@@ -318,7 +281,7 @@ void Sprites::onSaveAsCurrentSprite()
     // }
 }
 
-void Sprites::onImageChanged()
+void Sprites::onImageModified()
 {
     images[iSelectCell]->fModified = true;
     update();

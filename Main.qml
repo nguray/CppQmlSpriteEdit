@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import CppQmlSpriteEdit
 
 ApplicationWindow {
@@ -10,13 +11,26 @@ ApplicationWindow {
     visible: true
     title: "SpriteEdit"
 
+    property bool fNewImagefromPopupMenu: false
+
     // 1. Menu Bar
     menuBar: MenuBar {
         Menu {
             title: qsTr("&File")
             Action {
+                text: qsTr("&New")
+                onTriggered: {
+                    root.fNewImagefromPopupMenu = false  // Flag for onAccept of newImgDlg: for calling the appropriate sprite function
+                    newImgDlg.open()
+                }
+            }
+            MenuSeparator{}
+            Action {
                 text: qsTr("&Open")
-                onTriggered: mainForm.ea.onMenuActionTriggered()
+                onTriggered:{
+                    root.fNewImagefromPopupMenu = false  // Flag for onAccept of newImgDlg: for calling the appropriate sprite function
+                    loadFileDlg.open()
+                }
             }
             MenuSeparator{}
             Action {
@@ -60,7 +74,7 @@ ApplicationWindow {
             title: qsTr("&Help")
             Action {
                 text: qsTr("&About SpriteEdit")
-                onTriggered: mainForm.aboutDlg.open()
+                onTriggered: aboutDlg.open()
             }
         }
     }
@@ -158,22 +172,14 @@ ApplicationWindow {
             // Answer to Signal colorPickerRequested from Palette Object
             function onColorPickerRequested() {
                 // display ColorDialog
-                mainForm.coldlg.selectedColor = mainForm.pa.selectColor
+                coldlg.selectedColor = mainForm.pa.selectColor
                 console.log("ColorPickerDialog request: ",mainForm.pa.selectColor)
-                mainForm.coldlg.open()
+                coldlg.open()
             }
         }
 
-        Connections {
-            target: mainForm.coldlg
-            // Answer to Signal accepted from ColorDialog
-            function onAccepted() {
-                mainForm.pa.selectColor = mainForm.coldlg.selectedColor
-                console.log("Select Color request: ",mainForm.pa.selectColor)
-            }
-        }
 
-        // 1. Open the context menu when Sprites emits your C++ signal
+        // Open the context menu when Sprites emits your C++ signal
         Connections {
             target: mainForm.spr
             function onContextMenuRequested(x, y) {
@@ -181,76 +187,75 @@ ApplicationWindow {
             }
         }
 
-        // 2. Handle "New Image" click
+        // Handle "New Image" context menu item click -> Open NewImageDialog
         Connections {
             target: mainForm.newImageItem
             function onTriggered() {
                 console.log("New Image clicked")
-                mainForm.newImgDlg.open()
-                //mainForm.spr.newImage() // Replace with your actual C++ Q_INVOKABLE method
+                root.fNewImagefromPopupMenu = true // Flag for onAccept of newImgDlg: for calling the appropriate sprite function
+                newImgDlg.open()
             }
         }
 
-        // Handle "Load Image" menu item click -> Open FileDialog
+        // Handle "Load Image" context menu item click -> Open FileDialog
         Connections {
             target: mainForm.loadImageItem
             function onTriggered() {
-                console.log("Load Image clicked")
-                //mainForm.spr.loadImage() // Replace with your actual C++ Q_INVOKABLE method
-                mainForm.fileDlg.open()
+                console.log("Load image:")
+                root.fNewImagefromPopupMenu = true  // Flag for onAccept of newImgDlg: for calling the appropriate sprite function
+                loadFileDlg.open()
             }
         }
 
         // Handle FileDialog selection -> Pass URL/path to C++
         Connections {
-            target: mainForm.fileDlg
+            target: loadFileDlg
             function onAccepted() {
-                console.log("Selected image:", mainForm.fileDlg.selectedFile)
+                console.log("Selected image:", loadFileDlg.selectedFile)
                 //mainForm.spr.loadImage(mainForm.fileDlg.selectedFile)
             }
         }
 
-        // Pass the selected dimensions to C++ when OK is clicked
-        Connections {
-            target: mainForm.newImgDlg
-            function onAccepted() {
-                var w = mainForm.newImgWidth.value
-                var h = mainForm.newImgHeight.value
-                console.log("Creating new image:", w, "x", h)
-                //mainForm.spr.newImage(w, h)
-            }
+
+    }
+
+
+    ColorDialog {
+        id: coldlg
+        title: "Choose Fill Color"
+        onAccepted: {
+            mainForm.pa.selectColor = coldlg.selectedColor
+            console.log("Select Color request: ",mainForm.pa.selectColor)
         }
 
-        // Sync Height when Width is modified by the user
-        Connections {
-            target: mainForm.newImgWidth
-            function onValueModified() {
-                if (mainForm.linkSizeCheck.checked) {
-                    mainForm.newImgHeight.value = mainForm.newImgWidth.value
-                }
+    }
+
+    NewImageDialog {
+        id: newImgDlg
+
+        onAccepted: {
+            // Pass the selected dimensions to C++ when OK is clicked
+            var w = imgWidth
+            var h = imgHeight
+            console.log("Creating new image:", w, "x", h)
+            if (root.fNewImagefromPopupMenu == true){
+                mainForm.spr.newSpritePopupMenu(w, h)
+            }else{
+                mainForm.spr.newSprite(w, h)
             }
         }
+    }
 
-        // Sync Width when Height is modified by the user
-        Connections {
-            target: mainForm.newImgHeight
-            function onValueModified() {
-                if (mainForm.linkSizeCheck.checked) {
-                    mainForm.newImgWidth.value = mainForm.newImgHeight.value
-                }
-            }
-        }
+    AboutDialog {
+        id: aboutDlg
 
-        // Optional: Snap Height to Width immediately when the user re-checks the box
-        Connections {
-            target: mainForm.linkSizeCheck
-            function onToggled() {
-                if (mainForm.linkSizeCheck.checked) {
-                    mainForm.newImgHeight.value = mainForm.newImgWidth.value
-                }
-            }
-        }
+    }
 
+    FileDialog {
+        id: loadFileDlg
+        title: "Load Sprite Image"
+        fileMode: FileDialog.OpenFile
+        nameFilters: ["Image files (*.png *.jpg *.jpeg *.bmp *.gif)", "All files (*)"]
     }
 
 
@@ -278,8 +283,44 @@ ApplicationWindow {
         // }
     }
 
+    // Reusable DragHandler template for ANY dialog
+    Component {
+        id: dialogDragComponent
+        DragHandler {
+            property Dialog targetDialog
+            property point startPos
+            target: null
+
+            onActiveChanged: {
+                if (active && targetDialog) {
+                    startPos = Qt.point(targetDialog.x, targetDialog.y)
+                }
+            }
+
+            onTranslationChanged: {
+                if (targetDialog) {
+                    targetDialog.x = startPos.x + translation.x
+                    targetDialog.y = startPos.y + translation.y
+                }
+            }
+        }
+    }
+
+
+    // Helper function to attach dragging to any dialog
+    function makeDraggable(dialog) {
+        if (dialog && dialog.header) {
+            // 1. Attach drag handler
+            dialogDragComponent.createObject(dialog.header, { targetDialog: dialog })
+        }
+    }
+
+
     Component.onCompleted: {
         console.log("Window and children are instantiated")
+
+        makeDraggable(newImgDlg)
+        makeDraggable(aboutDlg)
 
         // Wiring Signal/Slots between Palette and Editarea
         //mainForm.pa.foregroundColorChanged.connect(mainForm.ea.onForegroundColorChanged)

@@ -46,13 +46,14 @@ protected:
 
 signals:
     // Declare the signal here. You don't implement this in the .cpp file.
-    void imageChanged();
+    void imageModified();
     void enableSave(bool fEnableSave);
     void pickImageColor(QColor c);
     void statusMessageRequested(const QString &message, int timeout = 0);
     void statusClearRequested();
 
 public slots:
+    void onSpriteChanged(QSharedPointer<SpriteImage> newImage);
     void onForegroundColorChanged(QColor c);
     void onMenuActionTriggered();
     void onCopyRectangle();

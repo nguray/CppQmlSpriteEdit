@@ -25,11 +25,14 @@ public:
     Sprites(QQuickItem *parent = nullptr);
     ~Sprites();
 
-    void newSprite(int w, int h);
+    Q_INVOKABLE void newSprite(int w, int h);
+    Q_INVOKABLE void newSpritePopupMenu(int w, int h);
 
     void loadCurrentSprite(QString fileName);
 
     void paint(QPainter *painter) override;
+
+
 
 protected:
     // Override mouse event handlers
@@ -48,8 +51,7 @@ signals:
     void contextMenuRequested(qreal x, qreal y);
 
 public slots:
-    void onImageChanged();
-    void onNewSprite();
+    void onImageModified();
     void onLoadCurrentSprite();
     void onSaveCurrentSprite();
     void onSaveAsCurrentSprite();
