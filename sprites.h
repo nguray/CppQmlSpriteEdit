@@ -49,6 +49,7 @@ signals:
     void enableSave(bool fEnableSave);
     void fileNameChanged(QString fileName);
     void showStatusMessage(const QString &message, int timeout = 0);
+    void clearStatusMessage();
     void contextMenuRequested(qreal x, qreal y);
     void saveAsRequested();
 

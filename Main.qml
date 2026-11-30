@@ -164,12 +164,18 @@ ApplicationWindow {
         id: mainForm
         anchors.fill: parent
 
-        // Connections {
-        //     target: mainForm.ea
-        //     function onClicked() {
-        //         console.log("Gauge clicked! New value:", mainForm.ea.value)
-        //     }
-        // }
+        Connections {
+            target: mainForm.ea
+
+            function onStatusMessageRequested(message, timeout) {
+                statusBar.showMessage(message, timeout)
+            }
+
+            function onStatusClearRequested() {
+                statusBar.clearMessage()
+            }
+        }
+
 
         Connections {
             target: mainForm.pa
@@ -186,17 +192,22 @@ ApplicationWindow {
         // Open the context menu when Sprites emits your C++ signal
         Connections {
             target: mainForm.spr
+
             function onContextMenuRequested(x, y) {
                 mainForm.sprMenu.popup(x, y)
             }
+
             function onSaveAsRequested() {
                 saveFileDlg.open()
             }
-        }
+            function onShowStatusMessage(message, timeout) {
+                statusBar.showMessage(message, timeout)
+            }
 
-        // Connections {
-        //     target: mainForm.spr
-        // }
+            function onClearStatusMessage() {
+                statusBar.clearMessage()
+            }
+        }
 
         // Handle "New Image" context menu item click -> Open NewImageDialog
         Connections {
@@ -228,15 +239,6 @@ ApplicationWindow {
                 }else{
                     mainForm.spr.loadSprite(loadFileDlg.selectedFile);
                 }
-            }
-        }
-
-        // Handle FileDialog selection -> Pass URL/path to C++
-        Connections {
-            target: saveFileDlg
-            function onAccepted() {
-                console.log("Selected image:", saveFileDlg.selectedFile)
-                mainForm.spr.saveAsSprite(saveFileDlg.selectedFile);
             }
         }
 
@@ -283,27 +285,20 @@ ApplicationWindow {
 
     FileDialog {
         id: saveFileDlg
-        title: "Load Sprite Image"
+        title: "Save Sprite Image"
         fileMode: FileDialog.SaveFile
         nameFilters: ["Image files (*.png *.jpg *.jpeg *.bmp *.gif)", "All files (*)"]
+
+        onAccepted: {
+            console.log("Selected image:", saveFileDlg.selectedFile)
+            mainForm.spr.saveAsSprite(saveFileDlg.selectedFile);
+        }
     }
 
     // 4. Status Bar (assigned to the footer property)
     footer: StatusBar {
         id: statusBar
         defaultText: "Ready"
-
-        Connections {
-            target: mainForm.ea
-
-            function onStatusMessageRequested(message, timeout) {
-                statusBar.showMessage(message, timeout)
-            }
-
-            function onStatusClearRequested() {
-                statusBar.clearMessage()
-            }
-        }
 
         // Extra items placed here automatically appear on the right side
         // ToolSeparator {}

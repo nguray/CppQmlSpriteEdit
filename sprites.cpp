@@ -217,7 +217,10 @@ void Sprites::saveSprite()
             spr->fModified = false;
             emit(enableSave(false));
         }
+    }else{
+        emit showStatusMessage("Image is not modified", 3000); // 3 seconds
     }
+
 }
 
 
