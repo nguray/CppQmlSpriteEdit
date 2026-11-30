@@ -10,6 +10,7 @@ ColumnLayout {
     anchors.fill: parent
     spacing: 0
 
+    // Aliases need to allow access from Main
     property alias ea: editarea
     property alias pa: palette
     property alias spr: sprites
@@ -32,7 +33,7 @@ ColumnLayout {
             id: sprites
             objectName: "mysprites" // Required so C++ can find it
             Layout.fillHeight: true // Expands to take up all leftover space
-
+            Layout.minimumWidth: 64
             Menu {
                 id: contextMenu
                 width: Math.max(
@@ -41,12 +42,10 @@ ColumnLayout {
                 MenuItem {
                     id: newImgMenuItem
                     text: "New Image"
-                    //onTriggered: canvasItem.performActionA()
                 }
                 MenuItem {
                     id: loadImgMenuItem
                     text: "Load Image"
-                    //onTriggered: canvasItem.performActionB()
                 }
             }
         }
@@ -56,9 +55,9 @@ ColumnLayout {
         id: palette
         objectName: "mypalette" // Required so C++ can find it
         Layout.fillWidth: true
-        Layout.preferredHeight: 34 // Sets the fixed height
+        //Layout.preferredHeight: 34 // Sets the fixed height
         // Optional: lock min/max so it never resizes even if space is tight
-        Layout.minimumHeight: 34
-        Layout.maximumHeight: 34
+        Layout.minimumHeight: 36
+        Layout.maximumHeight: 40
     }
 }

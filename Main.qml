@@ -35,11 +35,15 @@ ApplicationWindow {
             MenuSeparator{}
             Action {
                 text: qsTr("&Save")
-                onTriggered: mainForm.ea.onMenuActionTriggered()
+                onTriggered:{
+                    mainForm.spr.saveSprite()
+                }
             }
             Action {
                 text: qsTr("Save &As...")
-                onTriggered: mainForm.ea.onMenuActionTriggered()
+                onTriggered: {
+                    saveFileDlg.open()
+                }
             }
             MenuSeparator{}
             Action {
@@ -185,7 +189,14 @@ ApplicationWindow {
             function onContextMenuRequested(x, y) {
                 mainForm.sprMenu.popup(x, y)
             }
+            function onSaveAsRequested() {
+                saveFileDlg.open()
+            }
         }
+
+        // Connections {
+        //     target: mainForm.spr
+        // }
 
         // Handle "New Image" context menu item click -> Open NewImageDialog
         Connections {
@@ -212,10 +223,22 @@ ApplicationWindow {
             target: loadFileDlg
             function onAccepted() {
                 console.log("Selected image:", loadFileDlg.selectedFile)
-                //mainForm.spr.loadImage(mainForm.fileDlg.selectedFile)
+                if (root.fNewImagefromPopupMenu == true){
+                    mainForm.spr.loadSpritePopupMenu(loadFileDlg.selectedFile);
+                }else{
+                    mainForm.spr.loadSprite(loadFileDlg.selectedFile);
+                }
             }
         }
 
+        // Handle FileDialog selection -> Pass URL/path to C++
+        Connections {
+            target: saveFileDlg
+            function onAccepted() {
+                console.log("Selected image:", saveFileDlg.selectedFile)
+                mainForm.spr.saveAsSprite(saveFileDlg.selectedFile);
+            }
+        }
 
     }
 
@@ -258,6 +281,12 @@ ApplicationWindow {
         nameFilters: ["Image files (*.png *.jpg *.jpeg *.bmp *.gif)", "All files (*)"]
     }
 
+    FileDialog {
+        id: saveFileDlg
+        title: "Load Sprite Image"
+        fileMode: FileDialog.SaveFile
+        nameFilters: ["Image files (*.png *.jpg *.jpeg *.bmp *.gif)", "All files (*)"]
+    }
 
     // 4. Status Bar (assigned to the footer property)
     footer: StatusBar {

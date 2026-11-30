@@ -28,7 +28,8 @@ public:
     Q_INVOKABLE void newSprite(int w, int h);
     Q_INVOKABLE void newSpritePopupMenu(int w, int h);
 
-    void loadCurrentSprite(QString fileName);
+    Q_INVOKABLE void loadSprite(const QUrl &fileUrl);
+    Q_INVOKABLE void loadSpritePopupMenu(const QUrl &fileUrl);
 
     void paint(QPainter *painter) override;
 
@@ -49,12 +50,12 @@ signals:
     void fileNameChanged(QString fileName);
     void showStatusMessage(const QString &message, int timeout = 0);
     void contextMenuRequested(qreal x, qreal y);
+    void saveAsRequested();
 
 public slots:
     void onImageModified();
-    void onLoadCurrentSprite();
-    void onSaveCurrentSprite();
-    void onSaveAsCurrentSprite();
+    void saveSprite();
+    void saveAsSprite(const QUrl &fileUrl);
 
 private:
 

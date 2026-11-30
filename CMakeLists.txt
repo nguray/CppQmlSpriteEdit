@@ -23,26 +23,36 @@ qt_add_executable(appCppQmlSpriteEdit
 
 qt_add_qml_module(appCppQmlSpriteEdit
     URI CppQmlSpriteEdit
+    QML_FILES Main.qml
+    QML_FILES MainForm.ui.qml
+    QML_FILES StatusBar.qml
+    QML_FILES NewImageDialog.qml
     QML_FILES
-        Main.qml
-        QML_FILES MainForm.ui.qml
-        SOURCES editarea.h editarea.cpp
-        SOURCES palette.h palette.cpp
-        RESOURCES resources.qrc
-        SOURCES colorrect.cpp colorrect.h
-        SOURCES cornerrect.cpp cornerrect.h
-        SOURCES editmode.cpp editmode.h
-        SOURCES ellipsemode.cpp ellipsemode.h
-        SOURCES fillmode.cpp fillmode.h
-        SOURCES pastemode.cpp pastemode.h pencilmode.cpp pencilmode.h
-        SOURCES rectanglemode.cpp rectanglemode.h selectrectmode.cpp selectrectmode.h
-        SOURCES spriteimage.cpp spriteimage.h
-        SOURCES pixelrect.cpp pixelrect.h
-        SOURCES selectrect.cpp selectrect.h
-        SOURCES sprites.h sprites.cpp
-        QML_FILES StatusBar.qml
-        QML_FILES NewImageDialog.qml
-        QML_FILES AboutDialog.qml
+    RESOURCES resources.qrc
+    SOURCES editarea.h editarea.cpp
+    SOURCES palette.h palette.cpp
+    SOURCES colorrect.cpp colorrect.h
+    SOURCES cornerrect.cpp cornerrect.h
+    SOURCES editmode.cpp editmode.h
+    SOURCES ellipsemode.cpp ellipsemode.h
+    SOURCES fillmode.cpp fillmode.h
+    SOURCES pastemode.cpp pastemode.h pencilmode.cpp pencilmode.h
+    SOURCES rectanglemode.cpp rectanglemode.h selectrectmode.cpp selectrectmode.h
+    SOURCES spriteimage.cpp spriteimage.h
+    SOURCES pixelrect.cpp pixelrect.h
+    SOURCES selectrect.cpp selectrect.h
+    SOURCES sprites.h sprites.cpp
+    QML_FILES AboutDialog.qml
+)
+
+source_group("QML\\Dialogs" FILES
+     NewImageDialog.qml
+     AboutDialog.qml
+)
+
+source_group("QML\\Views" FILES
+    Main.qml
+    MainForm.ui.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
